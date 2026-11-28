@@ -57,8 +57,9 @@ body {
     aspect-ratio: var(--frame);
     background: #000;
     margin: 18px 0 0;
+    // No overflow clipping here: some Android WebViews (WeChat's included) freeze or blank a video
+    // inside a rounded, clipped box. The corners fall on the black bars, so nothing needs clipping.
     border-radius: 4px;
-    overflow: hidden;
     line-height: 0;
     video {
       display: block;

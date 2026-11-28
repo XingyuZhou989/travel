@@ -48,10 +48,15 @@ if [[ -z "$crop" ]]; then
   echo "footage found at $detected -> cropping $crop"
 fi
 
+# H.264 Main profile, level 4.0, 3 reference frames: the settings every phone's hardware decoder
+# and in-app browser (WeChat, Instagram, ...) supports. Higher levels play on desktops but can
+# freeze the picture on phones while the audio keeps going. Keyframes every 2 s for quick starts and seeks.
+# CRF 19 and a 15 Mbps peak cap (level 4.0 allows 20) keep quality at or above the earlier High-profile encodes.
 ffmpeg -hide_banner -loglevel error -y -i "$in" \
   -vf "crop=$crop,scale=1920:1080:flags=lanczos,setsar=1" \
-  -c:v libx264 -preset slow -crf 20 -profile:v high -pix_fmt yuv420p \
-  -c:a aac -b:a 128k \
+  -c:v libx264 -preset slow -crf 19 -profile:v main -level:v 4.0 -pix_fmt yuv420p \
+  -x264-params ref=3:bframes=2:keyint=60:min-keyint=30 -maxrate 15M -bufsize 20M \
+  -c:a aac -b:a 128k -ar 48000 -ac 2 \
   -map_metadata -1 -movflags +faststart \
   "$out/$name.mp4"
 
