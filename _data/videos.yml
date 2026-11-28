@@ -1,0 +1,43 @@
+# One entry per video. The page sorts them newest first and groups them by year.
+# The newest `open_count` entries (set in _config.yml, currently 3) start expanded; the rest start collapsed.
+#
+#   title:   shown in the list
+#   place:   optional, shown in grey after the title
+#   date:    when you filmed it, as YYYY-MM-DD HH:MM:SS +/-HH:MM (local time and UTC offset);
+#            the time orders clips from the same day. Every entry needs the same format.
+#   file:    cropped MP4 in videos/ (made by scripts/encode.sh)
+#   poster:  still image in videos/ shown before playing (made by scripts/encode.sh)
+#   focus:   optional, 0-100; which part of the picture stays in the cinema crop (50 = centre,
+#            lower keeps more of the top, higher keeps more of the bottom)
+#   note:    optional one-line caption under the video
+#   youtube: use instead of file/poster for a long video hosted on YouTube (unlisted is fine); the value is the video ID
+
+# Dates are read from each clip's on-screen overlay.
+
+- title:  Troy
+  place:  Michigan
+  date:   2025-11-23 17:16:00 -05:00
+  focus:  40          # hide the rear-view mirror at the top edge
+  file:   troy.mp4
+  poster: troy.jpg
+
+- title:  Palm Springs
+  place:  California
+  date:   2025-12-01 12:18:00 -08:00
+  focus:  60          # keep the road and cars
+  file:   palm-springs.mp4
+  poster: palm-springs.jpg
+
+- title:  Joshua Tree
+  place:  California
+  date:   2025-11-30 13:30:00 -08:00
+  focus:  0           # drop as much dashboard as the crop allows
+  file:   joshua-tree.mp4
+  poster: joshua-tree.jpg
+
+- title:  Joshua Tree II
+  place:  California
+  date:   2025-11-30 13:37:00 -08:00
+  focus:  0           # drop as much dashboard as the crop allows
+  file:   joshua-tree-2.mp4
+  poster: joshua-tree-2.jpg

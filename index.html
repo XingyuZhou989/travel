@@ -1,0 +1,52 @@
+---
+layout: default
+---
+
+{% assign videos = site.data.videos | sort: 'date' | reverse %}
+
+<section class="travel">
+
+	{% assign prev_year = '' %}
+	{% for v in videos %}
+		{% capture year %}{{ v.date | date: '%Y' }}{% endcapture %}
+		{% assign is_open = false %}
+		{% if forloop.index <= site.open_count %}{% assign is_open = true %}{% endif %}
+
+		{% if year != prev_year %}
+			<h3>{{ year }} &#172;</h3>
+			{% assign prev_year = year %}
+		{% endif %}
+
+		<ul>
+			<li>
+				<details{% if is_open %} open{% endif %}>
+					<summary>
+						<div class="post-date">
+							<span>{{ v.date | date: "%b %d" }}</span>
+						</div>
+						<div class="title">{{ v.title }}{% if v.place %}<em class="place">{{ v.place }}</em>{% endif %}</div>
+					</summary>
+
+					<div class="screen">
+						{% if v.youtube %}
+							<iframe src="https://www.youtube-nocookie.com/embed/{{ v.youtube }}?rel=0"
+								title="{{ v.title }}" loading="lazy" allowfullscreen
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+						{% else %}
+							<video controls playsinline
+								{% if v.focus %}style="--focus: {{ v.focus }}%"{% endif %}
+								preload="{% if is_open %}metadata{% else %}none{% endif %}"
+								{% if v.poster %}poster="{{ site.baseurl }}/videos/{{ v.poster }}"{% endif %}>
+								<source src="{{ site.baseurl }}/videos/{{ v.file }}" type="video/mp4">
+							</video>
+						{% endif %}
+					</div>
+
+					{% if v.note %}<p class="note">{{ v.note }}</p>{% endif %}
+				</details>
+			</li>
+		</ul>
+
+	{% endfor %}
+
+</section>

@@ -1,0 +1,90 @@
+// Travel video list, built on the Plain theme's year-grouped post list.
+
+// The theme is light-only; say so, so browsers in dark mode don't paint a dark canvas behind dark text.
+html,
+body {
+  background: #fff;
+  color-scheme: light;
+}
+
+.travel {
+  // Each clip sits in a black frame with the picture cropped to a wide cinema ratio, so black bars
+  // sit above and below like a film. The two settings are independent:
+  //   --picture: how much of the footage is kept (2 / 1 trims ~11%; 2.39 / 1, the "scope" film ratio, trims ~26%)
+  //   --frame:   how much black there is (a taller frame means thicker bars; 16 / 9 with 2 / 1 gives thin bars)
+  // The files themselves stay 16:9, so fullscreen shows the whole picture.
+  --frame: 16 / 10;
+  --picture: 2 / 1;
+
+  details {
+    summary {
+      display: block;
+      list-style: none;
+      cursor: pointer;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      .title {
+        color: #000;
+        &::before {
+          content: "\25B8"; // ▸
+          display: inline-block;
+          width: 1.1em;
+          color: #999;
+          transition: transform 0.15s ease;
+        }
+      }
+      @media (min-width: 992px) {
+        &:hover .title {
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+      }
+    }
+    &[open] summary .title::before {
+      transform: rotate(90deg);
+    }
+  }
+
+  .place {
+    color: #757575;
+    margin-left: 0.4em;
+  }
+
+  .screen {
+    display: flex;
+    align-items: center;
+    aspect-ratio: var(--frame);
+    background: #000;
+    margin: 18px 0 0;
+    border-radius: 4px;
+    overflow: hidden;
+    line-height: 0;
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: var(--picture);
+      object-fit: cover;
+      // Per-clip `focus` in _data/videos.yml slides the crop up (lower %) or down (higher %).
+      object-position: 50% var(--focus, 50%);
+      background: #000;
+      &:fullscreen {
+        object-fit: contain;
+      }
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      margin: 0 !important;
+    }
+  }
+
+  .note {
+    margin: 10px 0 0;
+    color: #555;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}

@@ -1,0 +1,29 @@
+# Site Info
+title:              "Xingyu Zhou's travels"
+description:        "Places I have been, a few seconds at a time."
+
+# Author Info
+author_name:        "Xingyu Zhou"
+github_username:    XingyuZhou989
+
+# Site Settings
+baseurl:            "/travel" # served at xingyuzhou.org/travel; must end WITHOUT a slash
+timezone:           America/Detroit
+
+# How many of the newest videos are expanded when the page loads; the rest start collapsed.
+open_count:         3
+
+# Site Build
+markdown:           kramdown
+sass:
+    style:          :compressed
+
+# Original camera files and the encode script stay out of the published site.
+exclude:            [ "*.mov", "raw", "scripts", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".ruby-version" ]
+
+defaults:
+  -
+    scope:
+      path:         ""
+    values:
+      layout:       "default"
