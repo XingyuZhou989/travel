@@ -36,7 +36,7 @@ layout: default
 							<video controls playsinline webkit-playsinline x5-playsinline
 								{% if v.focus %}style="--focus: {{ v.focus }}%"{% endif %}
 								preload="{% if is_open %}metadata{% else %}none{% endif %}"
-								{% if v.poster %}poster="{{ site.baseurl }}/videos/{{ v.poster }}"{% endif %}>
+								{% if v.poster %}data-poster="{{ site.baseurl }}/videos/{{ v.poster }}"{% endif %}>
 								<source src="{{ site.baseurl }}/videos/{{ v.file }}" type="video/mp4">
 							</video>
 						{% endif %}
@@ -50,3 +50,22 @@ layout: default
 	{% endfor %}
 
 </section>
+
+<script>
+	// Posters are set here, right as the page loads, rather than in the markup above.
+	// WeChat's in-app player keeps a video's poster on screen and never shows the moving picture
+	// until the viewer seeks (the audio plays, the picture stays frozen). So inside WeChat the same
+	// image is drawn as the video's background instead; every other browser gets a normal poster.
+	(function () {
+		var inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+		document.querySelectorAll('.travel video[data-poster]').forEach(function (video) {
+			var poster = video.getAttribute('data-poster');
+			if (inWeChat) {
+				video.style.backgroundImage = 'url("' + poster + '")';
+				video.classList.add('poster-as-background');
+			} else {
+				video.setAttribute('poster', poster);
+			}
+		});
+	})();
+</script>

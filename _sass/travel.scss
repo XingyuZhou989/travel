@@ -72,6 +72,13 @@ body {
       &:fullscreen {
         object-fit: contain;
       }
+      // Inside WeChat the poster is drawn as a background (see the script in index.html),
+      // cropped the same way as the picture.
+      &.poster-as-background {
+        background-size: cover;
+        background-position: 50% var(--focus, 50%);
+        background-repeat: no-repeat;
+      }
     }
     iframe {
       display: block;
