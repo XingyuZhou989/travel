@@ -29,6 +29,13 @@
   file:   grand-teton-2.mp4
   poster: grand-teton-2.jpg
 
+- title:  Grand Teton III
+  place:  Wyoming
+  date:   2026-08-18 16:08:00 -06:00
+  focus:  40          # keep the sticker and the chapel window
+  file:   grand-teton-3.mp4
+  poster: grand-teton-3.jpg
+
 - title:  Yellowstone
   place:  Wyoming
   date:   2026-08-17 19:22:00 -06:00
