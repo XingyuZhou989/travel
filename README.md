@@ -13,6 +13,8 @@ Short travel clips, published at [xingyuzhou.org/travel](https://xingyuzhou.org/
 
 3. Add an entry to `_data/videos.yml` (title, place, date with time and UTC offset, file, poster, optional `focus`).
 
+End cards: if a clip ends with black and then a small block of text (like "To be continued"), the script finds it and crops the black ending separately, so the card sits at exactly the middle of the page on every clip. It uses the clip's `focus` from `_data/videos.yml`, so for a new clip add the entry first (or run the script again after setting `focus`), and re-run it whenever you change that clip's `focus`.
+
 The newest three videos start expanded; change `open_count` in `_config.yml`. The cinema crop and bar thickness are `--picture` and `--frame` in `_sass/travel.scss`.
 
 ## Local preview

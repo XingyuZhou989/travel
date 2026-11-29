@@ -8,7 +8,8 @@
 #   file:    cropped MP4 in videos/ (made by scripts/encode.sh)
 #   poster:  still image in videos/ shown before playing (made by scripts/encode.sh)
 #   focus:   optional, 0-100; which part of the picture stays in the cinema crop (50 = centre,
-#            lower keeps more of the top, higher keeps more of the bottom)
+#            lower keeps more of the top, higher keeps more of the bottom). For a clip with an end
+#            card, re-run scripts/encode.sh after changing it, so the card stays centred.
 #   note:    optional one-line caption under the video
 #   youtube: use instead of file/poster for a long video hosted on YouTube (unlisted is fine); the value is the video ID
 
