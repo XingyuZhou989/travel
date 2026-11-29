@@ -14,6 +14,13 @@
 
 # Dates are read from each clip's on-screen overlay.
 
+- title:  Yellowstone
+  place:  Wyoming
+  date:   2026-08-17 19:22:00 -06:00
+  focus:  0           # trim the dashboard, keep the sky and the overlay
+  file:   yellowstone.mp4
+  poster: yellowstone.jpg
+
 - title:  La Jolla Shores
   place:  California
   date:   2025-12-03 16:11:00 -08:00
