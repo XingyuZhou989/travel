@@ -14,6 +14,13 @@
 
 # Dates are read from each clip's on-screen overlay.
 
+- title:  Grand Teton
+  place:  Wyoming
+  date:   2026-08-19 14:38:00 -06:00
+  focus:  0           # keep the mountain top; trim only water
+  file:   grand-teton.mp4
+  poster: grand-teton.jpg
+
 - title:  Yellowstone
   place:  Wyoming
   date:   2026-08-17 19:22:00 -06:00

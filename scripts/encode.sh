@@ -6,7 +6,7 @@
 #
 # Cuts away the black bars the editing app left around the footage, keeps a 16:9 frame,
 # scales it to 1920x1080, and writes videos/<name>.mp4 plus a poster still videos/<name>.jpg.
-# The page adds thin black "movie" bars itself (the --bar setting in _sass/travel.scss).
+# The page adds thin black "movie" bars itself (the --frame and --picture settings in _sass/travel.scss).
 #
 # The footage area is found automatically. To override it, pass ffmpeg's crop as w:h:x:y,
 # e.g. 2160:1216:0:1312.
@@ -48,20 +48,31 @@ if [[ -z "$crop" ]]; then
   echo "footage found at $detected -> cropping $crop"
 fi
 
-# H.264 Main profile, level 4.0, 3 reference frames: the settings every phone's hardware decoder
-# and in-app browser (WeChat, Instagram, ...) supports. Higher levels play on desktops but can
-# freeze the picture on phones while the audio keeps going. Keyframes every 2 s for quick starts and seeks.
-# CRF 19 and a 15 Mbps peak cap (level 4.0 allows 20) keep quality at or above the earlier High-profile encodes.
+# Quality first: H.264 High profile at CRF 16 with no bitrate cap. That spends about as many bits
+# as the source export itself, so the copy is as close to the original as H.264 at 1080p gets
+# (each CRF step lower adds ~13% size for ~0.65 dB). Keyframes every 2 s for quick starts and seeks.
+# The audio is copied untouched when the source is already AAC, so it is never re-compressed.
+if ffmpeg -hide_banner -i "$in" 2>&1 | grep -q 'Audio: aac'; then
+  audio=(-c:a copy)
+else
+  audio=(-c:a aac -b:a 256k)
+fi
 ffmpeg -hide_banner -loglevel error -y -i "$in" \
   -vf "crop=$crop,scale=1920:1080:flags=lanczos,setsar=1" \
-  -c:v libx264 -preset slow -crf 19 -profile:v main -level:v 4.0 -pix_fmt yuv420p \
-  -x264-params ref=3:bframes=2:keyint=60:min-keyint=30 -maxrate 15M -bufsize 20M \
-  -c:a aac -b:a 128k -ar 48000 -ac 2 \
+  -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p \
+  -x264-params keyint=60:min-keyint=30 \
+  "${audio[@]}" \
   -map_metadata -1 -movflags +faststart \
   "$out/$name.mp4"
 
+# Full-size poster at high JPEG quality, so the still matches the video it stands in for.
 ffmpeg -hide_banner -loglevel error -y -ss 1 -i "$in" -frames:v 1 \
-  -vf "crop=$crop,scale=1280:720:flags=lanczos" -q:v 3 \
+  -vf "crop=$crop,scale=1920:1080:flags=lanczos" -q:v 2 \
   "$out/$name.jpg"
 
 ls -lh "$out/$name.mp4" "$out/$name.jpg"
+
+# GitHub refuses files over 100 MB, which at this quality is a clip of roughly 30-40 s.
+if (( $(wc -c < "$out/$name.mp4") > 95 * 1000 * 1000 )); then
+  echo "Warning: $name.mp4 is close to or over GitHub's 100 MB file limit. Trim the clip, or host it on YouTube (see the youtube field in _data/videos.yml)." >&2
+fi
