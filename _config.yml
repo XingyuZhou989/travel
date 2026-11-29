@@ -19,7 +19,7 @@ sass:
     style:          :compressed
 
 # Original camera files and the encode script stay out of the published site.
-exclude:            [ "*.mov", "raw", "scripts", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".ruby-version" ]
+exclude:            [ "*.mov", "raw", "sea", "scripts", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".ruby-version" ]
 
 defaults:
   -

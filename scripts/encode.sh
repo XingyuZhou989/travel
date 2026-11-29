@@ -114,13 +114,33 @@ if ffmpeg -hide_banner -i "$in" 2>&1 | grep -q 'Audio: aac'; then
 else
   audio=(-c:a aac -b:a 256k)
 fi
-ffmpeg -hide_banner -loglevel error -y -i "$in" \
-  -filter_complex "[0:v]$video_filter[v]" -map "[v]" -map "0:a?" \
-  -c:v libx264 -preset slow -crf 16 -profile:v high -pix_fmt yuv420p \
-  -x264-params keyint=60:min-keyint=30 \
-  "${audio[@]}" \
-  -map_metadata -1 -movflags +faststart \
-  "$out/$name.mp4"
+encode() {  # extra x264 rate-control options, e.g. -crf 16
+  ffmpeg -hide_banner -loglevel error -y -i "$in" \
+    -filter_complex "[0:v]$video_filter[v]" -map "[v]" -map "0:a?" \
+    -c:v libx264 -preset slow "$@" -profile:v high -pix_fmt yuv420p \
+    -x264-params keyint=60:min-keyint=30 \
+    "${audio[@]}" \
+    -map_metadata -1 -movflags +faststart \
+    "$out/$name.mp4"
+}
+encode -crf 16
+
+# GitHub refuses files over 100 MB. Very busy footage (spray, whitewater) at CRF 16 can pass that in
+# 30 s, so then encode again in two passes at the bitrate that lands at 92 MB: the best quality that fits.
+limit=$(( 95 * 1000 * 1000 ))
+if (( $(wc -c < "$out/$name.mp4") > limit )); then
+  seconds=$(ffmpeg -hide_banner -i "$out/$name.mp4" 2>&1 | grep -oE 'Duration: [0-9:.]+' | grep -oE '[0-9]+:[0-9]+:[0-9.]+' \
+    | awk -F: '{ print $1 * 3600 + $2 * 60 + $3 }' || true)
+  audio_kbps=$(ffmpeg -hide_banner -i "$out/$name.mp4" 2>&1 | grep -oE 'Audio: .* ([0-9]+) kb/s' | grep -oE '[0-9]+ kb/s' | cut -d' ' -f1 || true)
+  video_kbps=$(awk -v s="$seconds" -v a="${audio_kbps:-320}" 'BEGIN { printf "%d", 92e6 * 8 / s / 1000 - a }')
+  echo "CRF 16 came to $(( $(wc -c < "$out/$name.mp4") / 1000000 )) MB, over GitHub's limit; two-pass at ${video_kbps} kb/s to fit"
+  passlog=$(mktemp -d)/x264
+  ffmpeg -hide_banner -loglevel error -y -i "$in" -filter_complex "[0:v]$video_filter[v]" -map "[v]" -an \
+    -c:v libx264 -preset slow -b:v "${video_kbps}k" -pass 1 -passlogfile "$passlog" -profile:v high -pix_fmt yuv420p \
+    -x264-params keyint=60:min-keyint=30 -f null -
+  encode -b:v "${video_kbps}k" -pass 2 -passlogfile "$passlog"
+  rm -rf "$(dirname "$passlog")"
+fi
 
 # Full-size poster at high JPEG quality, so the still matches the video it stands in for.
 ffmpeg -hide_banner -loglevel error -y -ss 1 -i "$in" -frames:v 1 \
@@ -129,7 +149,6 @@ ffmpeg -hide_banner -loglevel error -y -ss 1 -i "$in" -frames:v 1 \
 
 ls -lh "$out/$name.mp4" "$out/$name.jpg"
 
-# GitHub refuses files over 100 MB, which at this quality is a clip of roughly 30-40 s.
-if (( $(wc -c < "$out/$name.mp4") > 95 * 1000 * 1000 )); then
-  echo "Warning: $name.mp4 is close to or over GitHub's 100 MB file limit. Trim the clip, or host it on YouTube (see the youtube field in _data/videos.yml)." >&2
+if (( $(wc -c < "$out/$name.mp4") > limit )); then
+  echo "Warning: $name.mp4 is still over 95 MB. Trim the clip, or host it on YouTube (see the youtube field in _data/videos.yml)." >&2
 fi

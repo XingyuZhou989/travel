@@ -53,4 +53,5 @@ Temporary Items
 *.mov
 *.MOV
 raw/
+sea/
 .jekyll-cache/
