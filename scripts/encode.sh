@@ -109,7 +109,9 @@ fi
 # as the source export itself, so the copy is as close to the original as H.264 at 1080p gets
 # (each CRF step lower adds ~13% size for ~0.65 dB). Keyframes every 2 s for quick starts and seeks.
 # The audio is copied untouched when the source is already AAC, so it is never re-compressed.
-if ffmpeg -hide_banner -i "$in" 2>&1 | grep -q 'Audio: aac'; then
+# (ffmpeg -i with no output exits with an error; under pipefail that would fail the test, so read its text first.)
+in_info=$(ffmpeg -hide_banner -i "$in" 2>&1 || true)
+if grep -q 'Audio: aac' <<< "$in_info"; then
   audio=(-c:a copy)
 else
   audio=(-c:a aac -b:a 256k)

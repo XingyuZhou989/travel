@@ -36,6 +36,13 @@
   file:   yellowstone.mp4
   poster: yellowstone.jpg
 
+- title:  Yellowstone II
+  place:  Wyoming
+  date:   2026-08-16 06:27:00 -06:00
+  focus:  40          # keep the sticker and the geyser's base
+  file:   yellowstone-2.mp4
+  poster: yellowstone-2.jpg
+
 - title:  Pacific Ocean
   place:  California
   date:   2025-12-06 13:25:00 -08:00

@@ -18,8 +18,8 @@ markdown:           kramdown
 sass:
     style:          :compressed
 
-# Original camera files, music, the editing workspace and the encode script stay out of the published site.
-exclude:            [ "*.mov", "*.MOV", "*.mp3", "*.m4a", "*.wav", "raw", "sea", "studio", "scripts", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".ruby-version" ]
+# Original camera files and photos, music, the editing workspace and the encode script stay out of the published site.
+exclude:            [ "*.mov", "*.MOV", "*.heic", "*.HEIC", "*.mp3", "*.m4a", "*.wav", "raw", "sea", "studio", "scripts", "README.md", "Gemfile", "Gemfile.lock", "vendor", ".ruby-version" ]
 
 defaults:
   -

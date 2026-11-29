@@ -49,10 +49,12 @@ Temporary Items
 # Travel site
 # =========================
 
-# Original camera files, music and the editing workspace stay local; only the cropped web copies
+# Original camera files and photos, music and the editing workspace stay local; only the cropped web copies
 # in videos/ are published.
 *.mov
 *.MOV
+*.heic
+*.HEIC
 *.mp3
 *.m4a
 *.wav
